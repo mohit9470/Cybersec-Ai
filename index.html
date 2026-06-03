@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CyberSec AI Assistant — Terminal Console</title>
+  
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+  
+  <!-- CSS Library, Fonts & Icons -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind Config -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Outfit', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            cyber: {
+              bg: '#06060c',
+              bg2: '#0b0b14',
+              bg3: '#111122',
+              card: 'rgba(17, 17, 34, 0.65)',
+              accent: '#7f77dd',
+              accentHover: '#9891e5',
+              success: '#1d9e75',
+              danger: '#e24b4a',
+              warn: '#ef9f27',
+              info: '#2d8cf0',
+              border: 'rgba(255, 255, 255, 0.06)',
+              borderActive: 'rgba(127, 119, 221, 0.4)',
+              text: '#e8e8f0',
+              textMuted: '#9090a8',
+              textDim: '#5a5a72',
+            }
+          },
+          boxShadow: {
+            neon: '0 0 15px rgba(127, 119, 221, 0.25)',
+            neonGreen: '0 0 15px rgba(29, 158, 117, 0.25)',
+            neonRed: '0 0 15px rgba(226, 75, 74, 0.25)',
+            neonWarn: '0 0 15px rgba(239, 159, 39, 0.25)',
+            glass: '0 8px 32px 0 rgba(0, 0, 0, 0.4)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Global Custom Styles -->
+  <style type="text/css">
+    body {
+      background-color: #06060c;
+      color: #e8e8f0;
+      overflow: hidden;
+    }
+    
+    /* Glassmorphism card effects */
+    .glass-card {
+      background: rgba(17, 17, 34, 0.55);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+    }
+
+    .glass-card-interactive {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .glass-card-interactive:hover {
+      background: rgba(17, 17, 34, 0.75);
+      border-color: rgba(127, 119, 221, 0.25);
+      transform: translateY(-2px);
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(0,0,0,0.1);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(127, 119, 221, 0.35);
+    }
+
+    /* D3 Graph styles */
+    .d3-node {
+      cursor: pointer;
+      stroke: #0a0a0f;
+      stroke-width: 1.5px;
+      transition: r 0.2s ease, stroke-width 0.2s ease;
+    }
+    .d3-link {
+      stroke: rgba(255, 255, 255, 0.07);
+      stroke-opacity: 0.6;
+      stroke-width: 1.2px;
+    }
+    .d3-text {
+      font-size: 10px;
+      fill: #9090a8;
+      pointer-events: none;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Animation effects */
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.5; }
+      50% { transform: scale(1.1); opacity: 0.8; }
+      100% { transform: scale(0.95); opacity: 0.5; }
+    }
+    .pulse-api {
+      animation: pulse-ring 2s ease-in-out infinite;
+    }
+  </style>
+
+  <!-- Visual Analytics & Charting Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+</head>
+<body class="h-full font-sans antialiased text-cyber-text flex flex-col">
+
+  <!-- Shell Layout -->
+  <div class="flex h-full w-full overflow-hidden">
+    
+    <!-- Sidebar Panel -->
+    <aside class="w-64 bg-cyber-bg2 border-r border-cyber-border flex flex-col flex-shrink-0">
+      
+      <!-- Brand Logo Header -->
+      <div class="p-5 border-b border-cyber-border">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 bg-gradient-to-tr from-cyber-accent to-purple-500 rounded-lg flex items-center justify-center text-white shadow-neon">
+            <i class="ti ti-shield-lock text-lg"></i>
+          </div>
+          <div>
+            <h1 class="text-sm font-semibold tracking-wide bg-gradient-to-r from-cyber-text to-purple-200 bg-clip-text text-transparent">CyberSec AI</h1>
+            <span class="text-[10px] text-cyber-textDim uppercase tracking-widest font-mono">Autonomous SecOps</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Workspace Switcher Section -->
+      <div class="p-4 border-b border-cyber-border bg-cyber-bg/20">
+        <label class="block text-[9px] font-semibold text-cyber-textDim uppercase tracking-wider mb-1.5 font-mono">ACTIVE WORKSPACE</label>
+        <div class="relative">
+          <select id="workspace-select" onchange="changeActiveWorkspace(this.value)" class="w-full bg-cyber-bg3 border border-cyber-border focus:border-cyber-accent rounded-lg px-2.5 py-1.5 text-xs text-cyber-text outline-none transition-colors cursor-pointer appearance-none">
+            <!-- Populated dynamically -->
+          </select>
+          <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-cyber-textMuted">
+            <i class="ti ti-chevron-down text-xs"></i>
+          </div>
+        </div>
+        <!-- Create new workspace sub-button -->
+        <button onclick="showCreateWorkspaceModal()" class="w-full text-left text-[10px] text-cyber-textMuted hover:text-cyber-accent transition-colors font-mono mt-1.5 flex items-center gap-1">
+          <i class="ti ti-plus text-xs"></i> [ Create Workspace ]
+        </button>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex-1 px-3 py-4 space-y-1.5 overflow-y-auto">
+        <div class="px-2 text-[10px] font-semibold text-cyber-textDim uppercase tracking-wider mb-2">Controls</div>
+        
+        <button id="nav-chat-btn" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all duration-150 text-cyber-accent bg-cyber-accent/10 border-l-2 border-cyber-accent font-medium" onclick="switchTab('chat')">
+          <i class="ti ti-radar text-base"></i>
+          <span>Recon Console</span>
+        </button>
+
+        <button id="nav-dashboard-btn" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all duration-150 text-cyber-textMuted hover:text-cyber-text hover:bg-cyber-bg3" onclick="switchTab('dashboard')">
+          <i class="ti ti-chart-bar text-base"></i>
+          <span>Target Metrics</span>
+        </button>
+
+        <button id="nav-targets-btn" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all duration-150 text-cyber-textMuted hover:text-cyber-text hover:bg-cyber-bg3" onclick="switchTab('targets')">
+          <i class="ti ti-target text-base"></i>
+          <span>Target Profiles</span>
+        </button>
+
+        <button id="nav-automation-btn" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all duration-150 text-cyber-textMuted hover:text-cyber-text hover:bg-cyber-bg3" onclick="switchTab('automation')">
+          <i class="ti ti-calendar text-base"></i>
+          <span>Schedules & Reports</span>
+        </button>
+
+        <button id="nav-bounty-btn" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all duration-150 text-cyber-textMuted hover:text-cyber-text hover:bg-cyber-bg3" onclick="switchTab('bounty')">
+          <i class="ti ti-crown text-base"></i>
+          <span>Bug Bounty Triage</span>
+        </button>
+
+        <!-- Voice History Panel -->
+        <div class="pt-6">
+          <div class="px-2 text-[10px] font-semibold text-cyber-textDim uppercase tracking-wider mb-2">Spoken Logs</div>
+          <div id="voice-history-list" class="space-y-1 px-1 text-xs text-cyber-textDim">
+            <div class="p-2 bg-cyber-bg3/30 rounded border border-cyber-border/40 text-[11px]">No voice commands logs.</div>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Sidebar Status Bar & Logout -->
+      <footer class="p-4 border-t border-cyber-border bg-cyber-bg/40 flex flex-col gap-3">
+        <div class="flex items-center gap-3">
+          <div class="relative flex h-2 w-2">
+            <span class="pulse-api absolute inline-flex h-full w-full rounded-full bg-cyber-success opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-cyber-success"></span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div id="sidebar-user-email" class="text-[11px] font-mono text-cyber-textMuted truncate">Operator Session</div>
+            <div id="sidebar-user-role" class="text-[9px] text-cyber-textDim tracking-wider uppercase font-mono">analyst</div>
+          </div>
+        </div>
+        <button onclick="handleLogout()" class="w-full py-1.5 border border-cyber-border hover:border-cyber-danger/40 hover:bg-cyber-danger/5 text-cyber-textMuted hover:text-cyber-danger rounded text-[11px] font-semibold transition-all flex items-center justify-center gap-1 font-mono">
+          <i class="ti ti-logout text-xs"></i> [ Terminate Session ]
+        </button>
+      </footer>
+    </aside>
+
+    <!-- Main Container -->
+    <main class="flex-1 flex flex-col min-w-0 bg-cyber-bg">
+      
+      <!-- Topbar Header -->
+      <header class="h-16 border-b border-cyber-border bg-cyber-bg2/80 backdrop-blur px-6 flex items-center justify-between z-10">
+        <div>
+          <h2 id="topbar-title" class="text-sm font-semibold text-cyber-text">Recon Console</h2>
+          <p id="topbar-sub" class="text-xs text-cyber-textMuted">Live scanning workspace, passive subdomain enum & WHOIS logs</p>
+        </div>
+        
+        <!-- Header Quick Actions -->
+        <div class="flex items-center gap-2">
+          <!-- Text-to-Speech Toggle -->
+          <button id="tts-btn" class="w-8 h-8 rounded-lg border border-cyber-border text-cyber-textMuted hover:text-cyber-text hover:border-cyber-accent/50 flex items-center justify-center transition-all" title="Toggle Voice Feedback" onclick="toggleTTS()">
+            <i class="ti ti-volume-off"></i>
+          </button>
+          <!-- Clear Chat Log -->
+          <button class="w-8 h-8 rounded-lg border border-cyber-border text-cyber-textMuted hover:text-cyber-text hover:border-cyber-danger/50 flex items-center justify-center transition-all" title="Reset Chat Log" onclick="clearChat()">
+            <i class="ti ti-trash"></i>
+          </button>
+          <!-- API Docs Swagger Link -->
+          <button class="w-8 h-8 rounded-lg border border-cyber-border text-cyber-textMuted hover:text-cyber-text hover:border-cyber-info/50 flex items-center justify-center transition-all" title="Interactive Swagger docs" onclick="window.open('/docs')">
+            <i class="ti ti-external-link"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- ── Panel 1: Chat Console ── -->
+      <section id="panel-chat" class="flex-1 flex flex-col overflow-hidden">
+        
+        <!-- Chat Area log -->
+        <div id="chat" class="flex-1 overflow-y-auto p-6 space-y-6">
+          
+          <!-- Default AI Welcome Greeting -->
+          <div class="flex gap-4">
+            <div class="w-8 h-8 rounded-full bg-cyber-accent/15 border border-cyber-accent/25 flex items-center justify-center text-cyber-accent flex-shrink-0">
+              <i class="ti ti-shield-lock text-sm"></i>
+            </div>
+            <div class="glass-card max-w-[80%] p-4 text-sm leading-relaxed border-l-2 border-l-cyber-accent shadow-glass">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-cyber-accent tracking-wider uppercase font-mono flex items-center gap-1.5">
+                  <i class="ti ti-cpu"></i> System Ready
+                </span>
+                <!-- Audio Synthesis bubble button -->
+                <button class="speak-msg-btn text-cyber-textDim hover:text-cyber-accent transition-colors" title="Listen to text">
+                  <i class="ti ti-volume"></i>
+                </button>
+              </div>
+              <span id="greeting-text">
+                Welcome, Operator. I am your autonomous cybersecurity assistant. I can execute real-time subdomain scans, port scanning, WHOIS intel extraction, directory fuzzing, and vulnerability queries directly. Speak your commands or type below.
+              </span>
+              
+              <!-- Quick Triage Action Chips -->
+              <div class="flex gap-2 flex-wrap mt-4">
+                <button class="px-2.5 py-1 bg-cyber-bg3 hover:bg-cyber-accent/15 hover:border-cyber-accent/40 border border-cyber-border text-xs rounded-full text-cyber-textMuted hover:text-cyber-accent flex items-center gap-1.5 transition-all" onclick="qi('Perform subdomain enum for google.com')">
+                  <i class="ti ti-radar"></i> Subdomain Discovery
+                </button>
+                <button class="px-2.5 py-1 bg-cyber-bg3 hover:bg-cyber-accent/15 hover:border-cyber-accent/40 border border-cyber-border text-xs rounded-full text-cyber-textMuted hover:text-cyber-accent flex items-center gap-1.5 transition-all" onclick="qi('Whois lookup on github.com')">
+                  <i class="ti ti-world"></i> WHOIS Intelligence
+                </button>
+                <button class="px-2.5 py-1 bg-cyber-bg3 hover:bg-cyber-accent/15 hover:border-cyber-accent/40 border border-cyber-border text-xs rounded-full text-cyber-textMuted hover:text-cyber-accent flex items-center gap-1.5 transition-all" onclick="qi('Check open ports on scanme.nmap.org')">
+                  <i class="ti ti-network"></i> Nmap Port Scan
+                </button>
+                <button class="px-2.5 py-1 bg-cyber-bg3 hover:bg-cyber-accent/15 hover:border-cyber-accent/40 border border-cyber-border text-xs rounded-full text-cyber-textMuted hover:text-cyber-accent flex items-center gap-1.5 transition-all" onclick="qi('Lookup vulnerability CVE-2021-44228')">
+                  <i class="ti ti-bug"></i> CVE Database
+                </button>
+              </div>
+            </div>
+          </div>
+          
+        </div>
+
+        <!-- Dynamic Input & Control Console -->
+        <footer class="p-4 border-t border-cyber-border bg-cyber-bg2">
+          
+          <!-- Web Speech STT Status Banner -->
+          <div id="vbanner" class="hidden items-center gap-3 px-4 py-2.5 bg-cyber-danger/10 border border-cyber-danger/35 rounded-lg mb-3 text-xs text-red-300">
+            <!-- Mic live waves -->
+            <div class="vwave flex items-center gap-0.5 h-4 flex-shrink-0">
+              <span class="w-0.5 bg-cyber-danger rounded h-1"></span>
+              <span class="w-0.5 bg-cyber-danger rounded h-3"></span>
+              <span class="w-0.5 bg-cyber-danger rounded h-4"></span>
+              <span class="w-0.5 bg-cyber-danger rounded h-2"></span>
+              <span class="w-0.5 bg-cyber-danger rounded h-3.5"></span>
+            </div>
+            <span id="vstatus" class="font-mono">Listening... Speak command now</span>
+            <button onclick="stopListen()" class="ml-auto text-red-400 hover:text-red-200 flex items-center gap-1">
+              <i class="ti ti-x"></i> Cancel
+            </button>
+          </div>
+
+          <!-- Browser STT unsupported Warning -->
+          <div id="no-support" class="hidden items-center gap-2 px-3 py-2 bg-cyber-warn/10 border border-cyber-warn/30 rounded-lg mb-3 text-xs text-yellow-200">
+            <i class="ti ti-alert-triangle"></i>
+            Voice Speech API unsupported in this browser. Please use Chrome.
+          </div>
+
+          <!-- Tool Scope configuration selection -->
+          <div class="flex gap-1.5 flex-wrap mb-3.5">
+            <button class="chip sel px-3 py-1 bg-cyber-bg3 border border-cyber-border rounded-full text-xs text-cyber-textMuted hover:text-cyber-accent hover:border-cyber-accent/50 flex items-center gap-1.5 transition-all" onclick="toggleChip(this)">
+              <i class="ti ti-checkbox"></i> subfinder
+            </button>
+            <button class="chip sel px-3 py-1 bg-cyber-bg3 border border-cyber-border rounded-full text-xs text-cyber-textMuted hover:text-cyber-accent hover:border-cyber-accent/50 flex items-center gap-1.5 transition-all" onclick="toggleChip(this)">
+              <i class="ti ti-checkbox"></i> amass
+            </button>
+            <button class="chip px-3 py-1 bg-cyber-bg3 border border-cyber-border rounded-full text-xs text-cyber-textMuted hover:text-cyber-accent hover:border-cyber-accent/50 flex items-center gap-1.5 transition-all" onclick="toggleChip(this)">
+              <i class="ti ti-square"></i> nuclei
+            </button>
+            <button class="chip px-3 py-1 bg-cyber-bg3 border border-cyber-border rounded-full text-xs text-cyber-textMuted hover:text-cyber-accent hover:border-cyber-accent/50 flex items-center gap-1.5 transition-all" onclick="toggleChip(this)">
+              <i class="ti ti-square"></i> nmap
+            </button>
+            <button class="chip px-3 py-1 bg-cyber-bg3 border border-cyber-border rounded-full text-xs text-cyber-textMuted hover:text-cyber-accent hover:border-cyber-accent/50 flex items-center gap-1.5 transition-all" onclick="toggleChip(this)">
+              <i class="ti ti-square"></i> whois
+            </button>
+            <button class="chip px-3 py-1 bg-cyber-bg3 border border-cyber-border rounded-full text-xs text-cyber-textMuted hover:text-cyber-accent hover:border-cyber-accent/50 flex items-center gap-1.5 transition-all" onclick="toggleChip(this)">
+              <i class="ti ti-square"></i> shodan
+            </button>
+            <button class="chip px-3 py-1 bg-cyber-bg3 border border-cyber-border rounded-full text-xs text-cyber-textMuted hover:text-cyber-accent hover:border-cyber-accent/50 flex items-center gap-1.5 transition-all" onclick="toggleChip(this)">
+              <i class="ti ti-square"></i> linkfinder
+            </button>
+            <button class="chip px-3 py-1 bg-cyber-bg3 border border-cyber-border rounded-full text-xs text-cyber-textMuted hover:text-cyber-accent hover:border-cyber-accent/50 flex items-center gap-1.5 transition-all" onclick="toggleChip(this)">
+              <i class="ti ti-square"></i> sqlmap
+            </button>
+            <button class="chip px-3 py-1 bg-cyber-bg3 border border-cyber-border rounded-full text-xs text-cyber-textMuted hover:text-cyber-accent hover:border-cyber-accent/50 flex items-center gap-1.5 transition-all" onclick="toggleChip(this)">
+              <i class="ti ti-square"></i> dnsx
+            </button>
+            <button class="chip px-3 py-1 bg-cyber-bg3 border border-cyber-border rounded-full text-xs text-cyber-textMuted hover:text-cyber-accent hover:border-cyber-accent/50 flex items-center gap-1.5 transition-all" onclick="toggleChip(this)">
+              <i class="ti ti-square"></i> crtsh
+            </button>
+            <button class="chip px-3 py-1 bg-cyber-bg3 border border-cyber-border rounded-full text-xs text-cyber-textMuted hover:text-cyber-accent hover:border-cyber-accent/50 flex items-center gap-1.5 transition-all" onclick="toggleChip(this)">
+              <i class="ti ti-square"></i> google_dork
+            </button>
+            <button class="chip px-3 py-1 bg-cyber-bg3 border border-cyber-border rounded-full text-xs text-cyber-textMuted hover:text-cyber-accent hover:border-cyber-accent/50 flex items-center gap-1.5 transition-all" onclick="toggleChip(this)">
+              <i class="ti ti-square"></i> xss_scan
+            </button>
+            <button class="chip px-3 py-1 bg-cyber-bg3 border border-cyber-border rounded-full text-xs text-cyber-textMuted hover:text-cyber-accent hover:border-cyber-accent/50 flex items-center gap-1.5 transition-all" onclick="toggleChip(this)">
+              <i class="ti ti-square"></i> ssl_scan
+            </button>
+            <button class="chip px-3 py-1 bg-cyber-bg3 border border-cyber-border rounded-full text-xs text-cyber-textMuted hover:text-cyber-accent hover:border-cyber-accent/50 flex items-center gap-1.5 transition-all" onclick="toggleChip(this)">
+              <i class="ti ti-square"></i> takeover
+            </button>
+            <button class="chip px-3 py-1 bg-cyber-bg3 border border-cyber-border rounded-full text-xs text-cyber-textMuted hover:text-cyber-accent hover:border-cyber-accent/50 flex items-center gap-1.5 transition-all" onclick="toggleChip(this)">
+              <i class="ti ti-square"></i> api_security
+            </button>
+            <button class="chip px-3 py-1 bg-cyber-bg3 border border-cyber-border rounded-full text-xs text-cyber-textMuted hover:text-cyber-accent hover:border-cyber-accent/50 flex items-center gap-1.5 transition-all" onclick="toggleChip(this)">
+              <i class="ti ti-square"></i> cve_lookup
+            </button>
+          </div>
+
+          <!-- Typing Command input row -->
+          <div class="flex gap-3 items-end">
+            <div id="iwrap" class="flex-1 bg-cyber-bg3 border border-cyber-border focus-within:border-cyber-accent rounded-xl p-3 flex items-end gap-3 transition-colors">
+              <textarea id="msg-input" placeholder="Type target query or click mic to record..." rows="1" class="flex-1 border-0 bg-transparent text-sm text-cyber-text placeholder-cyber-textDim focus:ring-0 outline-none resize-none min-h-[20px] max-h-[120px]" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+            </div>
+            
+            <!-- Voice Input toggle button -->
+            <button id="vbtn" class="voice-btn w-11 h-11 rounded-xl bg-cyber-bg3 border border-cyber-border hover:border-cyber-accent text-cyber-textMuted hover:text-cyber-accent flex items-center justify-center transition-all" title="Record Voice Command" onclick="toggleVoice()">
+              <i class="ti ti-microphone text-lg"></i>
+            </button>
+            
+            <!-- Send Command button -->
+            <button id="sbtn" class="send-btn w-11 h-11 rounded-xl bg-cyber-accent hover:bg-cyber-accentHover text-white flex items-center justify-center shadow-neon transition-all" title="Submit Command" onclick="handleSend()">
+              <i class="ti ti-arrow-up text-lg"></i>
+            </button>
+          </div>
+          <div class="text-[10px] text-cyber-textDim font-mono text-center mt-2.5">
+            Shortcut: <span class="bg-cyber-bg3 px-1.5 py-0.5 rounded border border-cyber-border">Spacebar</span> outside inputs starts Push-To-Talk
+          </div>
+        </footer>
+      </section>
+
+      <!-- ── Panel 2: Target Metrics ── -->
+      <section id="panel-dashboard" class="hidden flex-1 overflow-y-auto p-6 space-y-6">
+        
+        <!-- Summary Stats grid -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div class="glass-card p-5 flex items-center justify-between border-l-4 border-l-cyber-accent shadow-glass">
+            <div>
+              <div class="text-[11px] font-semibold text-cyber-textMuted uppercase tracking-wider">Targets Profiled</div>
+              <div id="dashboard-targets-count" class="text-2xl font-bold tracking-tight mt-1">0</div>
+            </div>
+            <div class="w-10 h-10 bg-cyber-accent/10 rounded-lg flex items-center justify-center text-cyber-accent"><i class="ti ti-target text-lg"></i></div>
+          </div>
+          <div class="glass-card p-5 flex items-center justify-between border-l-4 border-l-cyber-success shadow-glass">
+            <div>
+              <div class="text-[11px] font-semibold text-cyber-textMuted uppercase tracking-wider">Subdomains Discovered</div>
+              <div id="dashboard-subdomains-count" class="text-2xl font-bold tracking-tight mt-1">0</div>
+            </div>
+            <div class="w-10 h-10 bg-cyber-success/10 rounded-lg flex items-center justify-center text-cyber-success"><i class="ti ti-radar text-lg"></i></div>
+          </div>
+          <div class="glass-card p-5 flex items-center justify-between border-l-4 border-l-cyber-info shadow-glass">
+            <div>
+              <div class="text-[11px] font-semibold text-cyber-textMuted uppercase tracking-wider">Open Ports Found</div>
+              <div id="dashboard-ports-count" class="text-2xl font-bold tracking-tight mt-1">0</div>
+            </div>
+            <div class="w-10 h-10 bg-cyber-info/10 rounded-lg flex items-center justify-center text-cyber-info"><i class="ti ti-network text-lg"></i></div>
+          </div>
+          <div class="glass-card p-5 flex items-center justify-between border-l-4 border-l-cyber-danger shadow-glass">
+            <div>
+              <div class="text-[11px] font-semibold text-cyber-textMuted uppercase tracking-wider">Total Vulnerabilities</div>
+              <div id="dashboard-vulns-count" class="text-2xl font-bold tracking-tight mt-1">0</div>
+            </div>
+            <div class="w-10 h-10 bg-cyber-danger/10 rounded-lg flex items-center justify-center text-cyber-danger"><i class="ti ti-bug text-lg"></i></div>
+          </div>
+        </div>
+
+        <!-- Charts visual grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Vulnerability severity chart -->
+          <div class="glass-card p-5 flex flex-col h-80">
+            <h3 class="text-sm font-semibold tracking-wide text-cyber-text mb-4">Vulnerability Severity Distribution</h3>
+            <div class="flex-1 min-h-0 relative flex items-center justify-center">
+              <canvas id="vulnSeverityChart"></canvas>
+            </div>
+          </div>
+          
+          <!-- Scan frequency chart -->
+          <div class="glass-card p-5 flex flex-col h-80">
+            <h3 class="text-sm font-semibold tracking-wide text-cyber-text mb-4">Scan Counts by Target</h3>
+            <div class="flex-1 min-h-0 relative">
+              <canvas id="targetScansChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Unified Vulnerability Matrix -->
+        <div class="glass-card p-5">
+          <h3 class="text-sm font-semibold tracking-wide text-cyber-text mb-4">Detected Vulnerability Matrix</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-cyber-border text-cyber-textMuted uppercase tracking-wider">
+                  <th class="py-3 px-4 font-semibold">Target</th>
+                  <th class="py-3 px-4 font-semibold">Vulnerability Type</th>
+                  <th class="py-3 px-4 font-semibold">Severity</th>
+                  <th class="py-3 px-4 font-semibold">Details / Endpoint</th>
+                  <th class="py-3 px-4 font-semibold">Source</th>
+                </tr>
+              </thead>
+              <tbody id="vuln-matrix-rows">
+                <tr>
+                  <td colspan="5" class="py-6 text-center text-cyber-textDim">No vulnerabilities detected across targets.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Panel 3: Target Profiles ── -->
+      <section id="panel-targets" class="hidden flex-1 overflow-hidden">
+        <div class="flex h-full w-full">
+          
+          <!-- Left side target selector -->
+          <aside class="w-64 bg-cyber-bg2/40 border-r border-cyber-border flex flex-col">
+            <div class="p-4 border-b border-cyber-border">
+              <h3 class="text-xs font-semibold text-cyber-textMuted uppercase tracking-wider">Monitored Assets</h3>
+            </div>
+            <div id="targets-sidebar-list" class="flex-1 overflow-y-auto p-2 space-y-1">
+              <div class="text-xs text-cyber-textDim p-3 text-center">No targets discovered.</div>
+            </div>
+          </aside>
+
+          <!-- Right side Profile details -->
+          <div class="flex-1 overflow-y-auto p-6 space-y-6" id="target-details-area">
+            <div class="h-full flex flex-col justify-center items-center text-cyber-textDim">
+              <i class="ti ti-target text-4xl mb-3 text-cyber-textDim/50"></i>
+              <p class="text-sm font-mono">Select an asset from the sidebar to inspect its profile</p>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ── Panel 4: Schedules & Reports ── -->
+      <section id="panel-automation" class="hidden flex-1 overflow-y-auto p-6 space-y-6">
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          
+          <!-- Create Schedule Card -->
+          <div class="glass-card p-5 flex flex-col gap-4">
+            <h3 class="text-sm font-semibold tracking-wide text-cyber-accent flex items-center gap-2"><i class="ti ti-calendar-plus text-base"></i> Configure Scan Schedule</h3>
+            <p class="text-xs text-cyber-textMuted -mt-2">Enable automated, recurring scanning tasks on target network domains.</p>
+            
+            <div class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-cyber-textMuted mb-2">Target Asset (Domain/IP)</label>
+                <input type="text" id="sched-target" placeholder="e.g. scanme.nmap.org or 8.8.8.8" class="w-full bg-cyber-bg3 border border-cyber-border focus:border-cyber-accent rounded-lg p-3 text-xs text-cyber-text outline-none transition-colors">
+              </div>
+              
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-cyber-textMuted mb-2">Job Template Type</label>
+                  <select id="sched-type" class="w-full bg-cyber-bg3 border border-cyber-border focus:border-cyber-accent rounded-lg p-3 text-xs text-cyber-text outline-none transition-colors">
+                    <option value="subdomain">Subdomain Enum</option>
+                    <option value="whois">WHOIS Intelligence</option>
+                    <option value="portscan">Port Scan (Nmap)</option>
+                    <option value="full">Full Recon Chain</option>
+                    <option value="nuclei">Vulnerability Scan (Nuclei)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-cyber-textMuted mb-2">Job Frequency</label>
+                  <select id="sched-freq" class="w-full bg-cyber-bg3 border border-cyber-border focus:border-cyber-accent rounded-lg p-3 text-xs text-cyber-text outline-none transition-colors">
+                    <option value="daily">Daily Interval</option>
+                    <option value="weekly">Weekly Interval</option>
+                    <option value="test_1min">1 Min Test Trigger</option>
+                  </select>
+                </div>
+              </div>
+              
+              <button onclick="createSchedule()" class="w-full py-3 bg-cyber-accent hover:bg-cyber-accentHover text-white rounded-lg text-xs font-semibold shadow-neon flex items-center justify-center gap-2 transition-all">
+                <i class="ti ti-clock-play text-sm"></i> Enable Automated Scan Schedule
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Schedules List -->
+          <div class="glass-card p-5 flex flex-col">
+            <h3 class="text-sm font-semibold tracking-wide text-cyber-accent flex items-center gap-2 mb-4"><i class="ti ti-list text-base"></i> Active Cron Schedules</h3>
+            <div id="active-schedules-list" class="flex-1 overflow-y-auto space-y-3 max-h-[250px]">
+              <div class="text-xs text-cyber-textDim p-4 text-center">No active cron schedules configured.</div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- PDF/Markdown Export center -->
+        <div class="glass-card p-5">
+          <h3 class="text-sm font-semibold tracking-wide text-cyber-accent flex items-center gap-2 mb-4"><i class="ti ti-file-text text-base"></i> Report & AI Narrative Export Center</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-cyber-border text-cyber-textMuted uppercase tracking-wider">
+                  <th class="py-3 px-4 font-semibold">Target</th>
+                  <th class="py-3 px-4 font-semibold">Scan Date</th>
+                  <th class="py-3 px-4 font-semibold">Type</th>
+                  <th class="py-3 px-4 font-semibold">Status</th>
+                  <th class="py-3 px-4 font-semibold text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="reports-list-container">
+                <tr>
+                  <td colspan="5" class="py-6 text-center text-cyber-textDim">No past scanning sessions available.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ── Panel 5: Bug Bounty Triage ── -->
+      <section id="panel-bounty" class="hidden flex-1 overflow-y-auto p-6 space-y-6">
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          
+          <!-- Scope Checker Card -->
+          <div class="glass-card p-5 flex flex-col gap-4">
+            <h3 class="text-sm font-semibold tracking-wide text-cyber-accent flex items-center gap-2"><i class="ti ti-shield-search text-base"></i> Real-Time Scope Validator</h3>
+            <p class="text-xs text-cyber-textMuted -mt-2">Validate target boundaries against active HackerOne and Bugcrowd scopes before launching tools.</p>
+            
+            <div class="space-y-4">
+              <div class="flex gap-2">
+                <input type="text" id="scope-target-input" placeholder="e.g. sub.google.com or test.github.com" class="flex-1 bg-cyber-bg3 border border-cyber-border focus:border-cyber-accent rounded-lg p-3 text-xs text-cyber-text outline-none transition-colors">
+                <button onclick="checkTargetScope()" class="px-5 py-3 bg-cyber-accent hover:bg-cyber-accentHover text-white rounded-lg text-xs font-semibold shadow-neon transition-all">Check Scope</button>
+              </div>
+              
+              <!-- Scope Result placeholder -->
+              <div id="scope-result-display" class="hidden p-3.5 rounded-xl border font-mono text-xs flex flex-col gap-1.5 transition-all">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Log Submission Card -->
+          <div class="glass-card p-5 flex flex-col gap-3">
+            <h3 class="text-sm font-semibold tracking-wide text-cyber-accent flex items-center gap-2"><i class="ti ti-edit text-base"></i> Log Bug Bounty Submission</h3>
+            <p class="text-xs text-cyber-textMuted -mt-2">Log submissions to track bounties, severities, and triage status.</p>
+            
+            <div class="space-y-3.5">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[10px] font-semibold text-cyber-textMuted mb-1.5 uppercase font-mono">Program Name</label>
+                  <input type="text" id="sub-program" placeholder="e.g. Google VRP" class="w-full bg-cyber-bg3 border border-cyber-border rounded-lg p-2.5 text-xs text-cyber-text outline-none">
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold text-cyber-textMuted mb-1.5 uppercase font-mono">Target Asset</label>
+                  <input type="text" id="sub-target" placeholder="e.g. admin.google.com" class="w-full bg-cyber-bg3 border border-cyber-border rounded-lg p-2.5 text-xs text-cyber-text outline-none">
+                </div>
+              </div>
+              
+              <div class="grid grid-cols-3 gap-3">
+                <div class="col-span-2">
+                  <label class="block text-[10px] font-semibold text-cyber-textMuted mb-1.5 uppercase font-mono">Vulnerability Title</label>
+                  <input type="text" id="sub-title" placeholder="e.g. Subdomain Takeover on admin.google.com" class="w-full bg-cyber-bg3 border border-cyber-border rounded-lg p-2.5 text-xs text-cyber-text outline-none">
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold text-cyber-textMuted mb-1.5 uppercase font-mono">Severity</label>
+                  <select id="sub-severity" class="w-full bg-cyber-bg3 border border-cyber-border rounded-lg p-2.5 text-xs text-cyber-text outline-none">
+                    <option value="critical">Critical</option>
+                    <option value="high">High</option>
+                    <option value="medium">Medium</option>
+                    <option value="low">Low</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-3">
+                <div class="col-span-2">
+                  <label class="block text-[10px] font-semibold text-cyber-textMuted mb-1.5 uppercase font-mono">CVSS Vector (Optional)</label>
+                  <input type="text" id="sub-vector" oninput="calculateSubScore()" placeholder="CVSS:3.1/AV:N/AC:L/PR:N..." class="w-full bg-cyber-bg3 border border-cyber-border rounded-lg p-2.5 text-[11px] font-mono text-cyber-text outline-none">
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold text-cyber-textMuted mb-1.5 uppercase font-mono">CVSS Score</label>
+                  <input type="text" id="sub-score" placeholder="e.g. 9.8" class="w-full bg-cyber-bg3 border border-cyber-border rounded-lg p-2.5 text-xs text-cyber-text outline-none font-mono">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-3 items-end">
+                <div class="col-span-2">
+                  <label class="block text-[10px] font-semibold text-cyber-textMuted mb-1.5 uppercase font-mono">Bounty Paid ($)</label>
+                  <input type="number" id="sub-bounty" placeholder="0" class="w-full bg-cyber-bg3 border border-cyber-border rounded-lg p-2.5 text-xs text-cyber-text outline-none font-mono">
+                </div>
+                <button onclick="logBugSubmission()" class="w-full py-2.5 bg-cyber-accent hover:bg-cyber-accentHover text-white rounded-lg text-xs font-semibold shadow-neon flex items-center justify-center gap-1.5 transition-all">
+                  <i class="ti ti-plus"></i> Save Log
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- AI Custom Script Generator Card -->
+        <div class="glass-card p-5 space-y-4">
+          <div>
+            <h3 class="text-sm font-semibold tracking-wide text-cyber-accent flex items-center gap-2"><i class="ti ti-terminal-2 text-base"></i> AI Automation Script Generator</h3>
+            <p class="text-xs text-cyber-textMuted mt-1">Describe a reconnaissance or scan task to generate fully-commented, safe Python/Bash scripts instantly using Cerebras LLM.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+            <div class="md:col-span-2">
+              <label class="block text-[10px] font-semibold text-cyber-textMuted mb-1.5 uppercase font-mono">Script Automation Task Description</label>
+              <input type="text" id="script-task-input" placeholder="e.g. Extract subdomains from crt.sh and check open HTTP ports" class="w-full bg-cyber-bg3 border border-cyber-border focus:border-cyber-accent rounded-lg p-2.5 text-xs text-cyber-text outline-none transition-colors">
+            </div>
+            <div class="flex gap-2">
+              <div class="flex-1">
+                <label class="block text-[10px] font-semibold text-cyber-textMuted mb-1.5 uppercase font-mono">Language</label>
+                <select id="script-lang-select" class="w-full bg-cyber-bg3 border border-cyber-border rounded-lg p-2.5 text-xs text-cyber-text outline-none">
+                  <option value="python">Python</option>
+                  <option value="bash">Bash</option>
+                </select>
+              </div>
+              <button onclick="generateCustomScript()" class="px-4 py-2.5 bg-cyber-accent hover:bg-cyber-accentHover text-white rounded-lg text-xs font-semibold shadow-neon flex items-center gap-1.5 transition-all self-end h-[38px]">
+                <i class="ti ti-settings-automation"></i> Generate
+              </button>
+            </div>
+          </div>
+          <div class="space-y-2 hidden" id="script-result-container">
+            <div class="flex justify-between items-center bg-cyber-bg2 px-4 py-2 rounded-t-lg border border-cyber-border border-b-0 text-xs text-cyber-textMuted">
+              <span class="font-mono flex items-center gap-1.5"><i class="ti ti-code"></i> generated_automation_script</span>
+              <div class="flex gap-3">
+                <button onclick="copyGeneratedScript()" class="hover:text-cyber-accent flex items-center gap-1 font-semibold transition-colors">
+                  <i class="ti ti-copy"></i> Copy Raw
+                </button>
+                <button onclick="downloadGeneratedScript()" class="hover:text-cyber-accent flex items-center gap-1 font-semibold transition-colors">
+                  <i class="ti ti-download"></i> Download Script
+                </button>
+              </div>
+            </div>
+            <textarea id="script-output-textarea" readonly rows="8" class="w-full bg-cyber-bg3 border border-cyber-border rounded-b-lg p-4 font-mono text-xs text-green-300 outline-none leading-relaxed resize-y"></textarea>
+          </div>
+        </div>
+
+        <!-- AI Report Drafting Workspace -->
+        <div class="glass-card p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-semibold tracking-wide text-cyber-accent flex items-center gap-2"><i class="ti ti-sparkles text-base"></i> HackerOne Submission Compiler</h3>
+              <p class="text-xs text-cyber-textMuted mt-1">Convert discovered vulnerability profiles into professional bug reports automatically using Cerebras LLM.</p>
+            </div>
+            
+            <!-- Target Vuln Selector -->
+            <div class="flex items-center gap-3">
+              <select id="triage-vuln-select" class="bg-cyber-bg3 border border-cyber-border text-xs text-cyber-text rounded-lg p-2.5 outline-none max-w-xs">
+                <option value="">-- Select Discovered Vulnerability --</option>
+              </select>
+              <button onclick="compileH1Report()" class="px-4 py-2.5 bg-cyber-success hover:opacity-90 text-white rounded-lg text-xs font-semibold shadow-neonGreen flex items-center gap-1.5 transition-all">
+                <i class="ti ti-settings-automation"></i> Compile Report
+              </button>
+            </div>
+          </div>
+
+          <!-- Report Textarea and Copy actions -->
+          <div class="space-y-3">
+            <div class="flex justify-between items-center bg-cyber-bg2 px-4 py-2 rounded-t-lg border border-cyber-border border-b-0 text-xs text-cyber-textMuted">
+              <span class="font-mono flex items-center gap-1.5"><i class="ti ti-markdown"></i> markdown_submission_draft.md</span>
+              <div class="flex gap-3">
+                <button onclick="autofillSubmissionForm()" class="hover:text-cyber-accent flex items-center gap-1 font-semibold transition-colors" title="Autofill log form with this data">
+                  <i class="ti ti-copy-check"></i> Autofill Form
+                </button>
+                <button onclick="copyBountyReport()" class="hover:text-cyber-accent flex items-center gap-1 font-semibold transition-colors" title="Copy to clipboard">
+                  <i class="ti ti-copy"></i> Copy Raw
+                </button>
+              </div>
+            </div>
+            <textarea id="bounty-report-textarea" placeholder="# Submission Draft will render here...&#10;Select a vulnerability and click Compile Report to invoke Cerebras." rows="12" class="w-full bg-cyber-bg3 border border-cyber-border rounded-b-lg p-4 font-mono text-xs text-cyan-100 outline-none leading-relaxed resize-y"></textarea>
+          </div>
+        </div>
+
+        <!-- Threat Priority Matrix -->
+        <div class="glass-card p-5">
+          <div class="flex justify-between items-center mb-4">
+            <div>
+              <h3 class="text-sm font-semibold tracking-wide text-cyber-accent flex items-center gap-2"><i class="ti ti-layout-grid-add text-base"></i> Threat Priority Matrix</h3>
+              <p class="text-xs text-cyber-textMuted mt-1">Mathematical auto-ranking of target findings mapped by severity (impact), exploitability index, and VRP program scope bounds.</p>
+            </div>
+            <button onclick="loadRiskPrioritization()" class="px-3 py-1.5 border border-cyber-accent text-cyber-accent hover:bg-cyber-accent/10 rounded text-xs font-semibold flex items-center gap-1.5 transition-colors">
+              <i class="ti ti-refresh"></i> Recalculate
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-cyber-border text-cyber-textMuted uppercase tracking-wider">
+                  <th class="py-3 px-4 font-semibold">Priority</th>
+                  <th class="py-3 px-4 font-semibold">Target & Vulnerability</th>
+                  <th class="py-3 px-4 font-semibold">Exploitability</th>
+                  <th class="py-3 px-4 font-semibold">Impact</th>
+                  <th class="py-3 px-4 font-semibold">Bounty Program / Scope</th>
+                  <th class="py-3 px-4 font-semibold">Score</th>
+                  <th class="py-3 px-4 font-semibold">Proposed Remediation Action</th>
+                </tr>
+              </thead>
+              <tbody id="risk-matrix-tbody">
+                <tr>
+                  <td colspan="7" class="py-6 text-center text-cyber-textDim font-mono">No prioritized findings. Execute scanner recon actions first.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Developer API Keys Card -->
+        <div class="glass-card p-5 space-y-4">
+          <div>
+            <h3 class="text-sm font-semibold tracking-wide text-cyber-accent flex items-center gap-2"><i class="ti ti-key text-base"></i> Developer API Keys</h3>
+            <p class="text-xs text-cyber-textMuted mt-1">Generate cryptographically hashed API keys for integrating third-party terminal/CLI scripts.</p>
+          </div>
+          
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+            <div class="md:col-span-2">
+              <label class="block text-[10px] font-semibold text-cyber-textMuted mb-1.5 uppercase font-mono">Key Description / Label</label>
+              <input type="text" id="api-key-label" placeholder="e.g. CLI Scanner Script Key" class="w-full bg-cyber-bg3 border border-cyber-border focus:border-cyber-accent rounded-lg p-2.5 text-xs text-cyber-text outline-none transition-colors">
+            </div>
+            <div class="flex gap-2">
+              <div class="flex-1">
+                <label class="block text-[10px] font-semibold text-cyber-textMuted mb-1.5 uppercase font-mono">Role</label>
+                <select id="api-key-role" class="w-full bg-cyber-bg3 border border-cyber-border rounded-lg p-2.5 text-xs text-cyber-text outline-none">
+                  <option value="analyst">Analyst</option>
+                  <option value="viewer">Viewer</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </div>
+              <button onclick="generateApiKey()" class="px-4 py-2.5 bg-cyber-accent hover:bg-cyber-accentHover text-white rounded-lg text-xs font-semibold shadow-neon flex items-center gap-1.5 transition-all self-end h-[38px]">
+                <i class="ti ti-plus"></i> Generate Key
+              </button>
+            </div>
+          </div>
+          
+          <!-- Key generated display -->
+          <div id="new-key-display-container" class="hidden p-3.5 bg-cyber-success/10 border border-cyber-success/35 rounded-xl text-xs flex flex-col gap-2">
+            <div class="font-semibold text-green-300 flex items-center gap-1.5">
+              <i class="ti ti-circle-check"></i> API Key Generated Successfully!
+            </div>
+            <p class="text-cyber-textMuted text-[11px]">Copy this key now. It will not be shown again for security reasons.</p>
+            <div class="flex gap-2 items-center bg-cyber-bg2 p-2 rounded border border-cyber-border mt-1">
+              <code id="new-key-code" class="flex-1 font-mono text-[11px] select-all break-all text-green-400"></code>
+              <button onclick="copyNewApiKey()" class="text-cyber-textMuted hover:text-cyber-accent p-1 transition-colors" title="Copy to clipboard">
+                <i class="ti ti-copy text-sm"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Existing Keys Table -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-cyber-border text-cyber-textMuted uppercase tracking-wider">
+                  <th class="py-2.5 px-4 font-semibold">Label</th>
+                  <th class="py-2.5 px-4 font-semibold">Prefix</th>
+                  <th class="py-2.5 px-4 font-semibold">Role</th>
+                  <th class="py-2.5 px-4 font-semibold">Status</th>
+                  <th class="py-2.5 px-4 font-semibold">Created At</th>
+                  <th class="py-2.5 px-4 font-semibold text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="api-keys-tbody">
+                <tr>
+                  <td colspan="6" class="py-4 text-center text-cyber-textDim">No active API keys found.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Submissions Tracking Ledger -->
+        <div class="glass-card p-5">
+          <h3 class="text-sm font-semibold tracking-wide text-cyber-accent flex items-center gap-2 mb-4"><i class="ti ti-crown text-base"></i> Bug Bounty Submissions Tracker</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-cyber-border text-cyber-textMuted uppercase tracking-wider">
+                  <th class="py-3 px-4 font-semibold">Program</th>
+                  <th class="py-3 px-4 font-semibold">Target</th>
+                  <th class="py-3 px-4 font-semibold">Title</th>
+                  <th class="py-3 px-4 font-semibold">CVSS</th>
+                  <th class="py-3 px-4 font-semibold">Status</th>
+                  <th class="py-3 px-4 font-semibold">Reward ($)</th>
+                  <th class="py-3 px-4 font-semibold text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="bounty-submissions-ledger">
+                <tr>
+                  <td colspan="7" class="py-6 text-center text-cyber-textDim">No submissions logged yet.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Authentication Modal Overlay -->
+  <div id="auth-overlay" class="fixed inset-0 z-50 flex items-center justify-center bg-[#06060c]/95 backdrop-blur-lg transition-all duration-300">
+    <div class="glass-card w-full max-w-md p-8 border border-cyber-accent/20 shadow-neon">
+      <div class="flex flex-col items-center gap-3 mb-6">
+        <div class="w-12 h-12 bg-gradient-to-tr from-cyber-accent to-purple-500 rounded-xl flex items-center justify-center text-white shadow-neon">
+          <i class="ti ti-shield-lock text-2xl"></i>
+        </div>
+        <div class="text-center">
+          <h2 id="auth-title" class="text-lg font-bold tracking-wide bg-gradient-to-r from-cyber-text to-purple-200 bg-clip-text text-transparent">CONSOLE ACCESS REQUIRED</h2>
+          <p id="auth-subtitle" class="text-xs text-cyber-textMuted font-mono mt-1">OPERATOR AUTHENTICATION INTERFACE</p>
+        </div>
+      </div>
+
+      <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+        <div>
+          <label class="block text-[10px] font-semibold text-cyber-textMuted mb-1.5 uppercase font-mono tracking-wider">Email Address</label>
+          <input type="email" id="auth-email" required placeholder="operator@cybersec.ai" class="w-full bg-cyber-bg3 border border-cyber-border focus:border-cyber-accent rounded-lg p-3 text-xs text-cyber-text outline-none transition-colors">
+        </div>
+        <div>
+          <label class="block text-[10px] font-semibold text-cyber-textMuted mb-1.5 uppercase font-mono tracking-wider">Security Password</label>
+          <input type="password" id="auth-password" required placeholder="••••••••••••" class="w-full bg-cyber-bg3 border border-cyber-border focus:border-cyber-accent rounded-lg p-3 text-xs text-cyber-text outline-none transition-colors">
+        </div>
+        <div id="auth-workspace-group" class="hidden">
+          <label class="block text-[10px] font-semibold text-cyber-textMuted mb-1.5 uppercase font-mono tracking-wider">Workspace Name (Optional)</label>
+          <input type="text" id="auth-workspace" placeholder="e.g. Operations Alpha" class="w-full bg-cyber-bg3 border border-cyber-border focus:border-cyber-accent rounded-lg p-3 text-xs text-cyber-text outline-none transition-colors">
+        </div>
+
+        <div id="auth-error-msg" class="hidden text-xs text-cyber-danger font-mono bg-cyber-danger/10 border border-cyber-danger/30 rounded-lg p-3 text-center">
+          Authentication failed. Check credentials.
+        </div>
+
+        <button type="submit" id="auth-submit-btn" class="w-full py-3 bg-cyber-accent hover:bg-cyber-accentHover text-white rounded-lg text-xs font-semibold shadow-neon flex items-center justify-center gap-2 transition-all">
+          <i class="ti ti-key text-sm"></i> Authenticate Session
+        </button>
+      </form>
+
+      <div class="mt-5 text-center">
+        <button onclick="toggleAuthMode()" id="auth-toggle-btn" class="text-xs text-cyber-textMuted hover:text-cyber-accent transition-colors font-mono">
+          [ Need an account? Register Operator ]
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Workspace Modal -->
+  <div id="workspace-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-[#06060c]/80 backdrop-blur-sm transition-all duration-300">
+    <div class="glass-card w-full max-w-sm p-6 border border-cyber-accent/20 shadow-neon">
+      <h3 class="text-sm font-semibold tracking-wide text-cyber-accent flex items-center gap-2 mb-3"><i class="ti ti-plus text-base"></i> Create Workspace</h3>
+      <p class="text-xs text-cyber-textMuted mb-4">Register a new isolated team operational workspace.</p>
+      <input type="text" id="new-workspace-name" placeholder="Workspace Name" class="w-full bg-cyber-bg3 border border-cyber-border focus:border-cyber-accent rounded-lg p-2.5 text-xs text-cyber-text outline-none mb-4">
+      <div class="flex gap-2 justify-end">
+        <button onclick="closeCreateWorkspaceModal()" class="px-3 py-1.5 border border-cyber-border hover:bg-cyber-bg3 rounded text-xs text-cyber-textMuted transition-all">Cancel</button>
+        <button onclick="submitCreateWorkspace()" class="px-4 py-1.5 bg-cyber-accent hover:bg-cyber-accentHover text-white rounded text-xs font-semibold transition-all">Create</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Javascript Logic -->
+  <script src="/static/app.js"></script>
+</body>
+</html>
